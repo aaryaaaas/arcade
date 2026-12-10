@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aaryaaas — Mini Games</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #090909;
+  --panel: #111;
+  --line: #292929;
+  --muted: #777;
+  --text: #f1f1f1;
+  --accent: #c7ff69;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 7%;
+  border-bottom: 1px solid var(--line);
+}
+.logo { font-size: 22px; font-weight: 700; letter-spacing: -1px; }
+.logo span { color: var(--accent); }
+.status {
+  font: 11px 'DM Mono', monospace;
+  color: var(--accent);
+}
+.hero {
+  padding: 75px 7% 45px;
+}
+.eyebrow {
+  color: var(--accent);
+  font: 11px 'DM Mono', monospace;
+  letter-spacing: 2px;
+}
+h1 {
+  font-size: clamp(42px, 8vw, 88px);
+  line-height: .95;
+  letter-spacing: -5px;
+  margin: 20px 0;
+}
+h1 span { color: var(--accent); }
+.hero p { color: var(--muted); max-width: 500px; line-height: 1.7; }
+.container { padding: 20px 7% 80px; }
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 15px;
+  margin-bottom: 25px;
+  font: 12px 'DM Mono', monospace;
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 15px;
+}
+.game-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 24px;
+  min-height: 190px;
+  cursor: pointer;
+  transition: .25s;
+}
+.game-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+}
+.game-icon { font-size: 30px; margin-bottom: 25px; }
+.game-card h3 { margin: 0 0 8px; font-size: 19px; }
+.game-card p { color: var(--muted); font-size: 13px; }
+.play {
+  display: inline-block;
+  color: var(--accent);
+  font: 11px 'DM Mono', monospace;
+  margin-top: 10px;
+}
+.game-area {
+  display: none;
+  margin-top: 45px;
+  padding: 30px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.game-area.active { display: block; }
+.game-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.game-heading h2 { margin: 0; }
+button {
+  background: var(--accent);
+  border: none;
+  color: #111;
+  padding: 10px 17px;
+  font: 600 12px 'Space Grotesk';
+  cursor: pointer;
+}
+button.secondary {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: white;
+}
+#gameStatus {
+  color: var(--accent);
+  font: 12px 'DM Mono', monospace;
+  margin-bottom: 20px;
+}
+.board {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 420px);
+  margin: 20px auto;
+}
+.chess-board { grid-template-columns: repeat(8, 1fr); }
+.square {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(20px, 5vw, 38px);
+  cursor: pointer;
+  user-select: none;
+}
+.light { background: #ddd; color: #111; }
+.dark { background: #555; color: #fff; }
+.selected { outline: 3px solid var(--accent); outline-offset: -3px; }
+.mine-board { grid-template-columns: repeat(10, 1fr); }
+.mine-cell {
+  aspect-ratio: 1;
+  background: #292929;
+  border: 1px solid #444;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font: 14px 'DM Mono', monospace;
+}
+.mine-cell.open { background: #181818; }
+.mine-cell.flag { color: var(--accent); }
+.tic-board {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 300px;
+}
+.tic-cell {
+  aspect-ratio: 1;
+  background: #222;
+  display: grid;
+  place-items: center;
+  font-size: 45px;
+  cursor: pointer;
+}
+.memory-board {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 420px;
+}
+.memory-cell {
+  aspect-ratio: 1;
+  background: #252525;
+  border: 1px solid #444;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  cursor: pointer;
+}
+.memory-cell.revealed { background: #343434; }
+.rps-options {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rps-options button { font-size: 25px; padding: 20px; }
+#rpsResult { text-align: center; margin: 25px 0; }
+#rpsScore { text-align: center; color: var(--muted); }
+.game2048 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  max-width: 360px;
+  margin: 20px auto;
+  background: #252525;
+  padding: 8px;
+}
+.tile {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #3b3b3b;
+  font-size: clamp(17px, 4vw, 25px);
+  font-weight: 700;
+}
+.tile.filled { background: #c7ff69; color: #111; }
+footer {
+  padding: 25px 7%;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font: 11px 'DM Mono', monospace;
+  display: flex;
+  justify-content: space-between;
+}
+@media(max-width:600px) {
+  h1 { letter-spacing: -2px; }
+  .hero { padding-top: 55px; }
+  .game-area { padding: 16px; }
+  footer { gap: 15px; flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">aaryaaas<span>.</span></div>
+  <div class="status">● ALL SYSTEMS ONLINE</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">PERSONAL MINI GAMES COLLECTION</div>
+  <h1>PLAY YOUR<br><span>OWN WAY.</span></h1>
+  <p>A small collection of games for your free time. Choose a game, take a break, and enjoy the moment.</p>
+</section>
+
+<main class="container">
+  <div class="section-title">
+    <span>AVAILABLE GAMES</span>
+    <span>06 GAMES</span>
+  </div>
+
+  <div class="games">
+    <div class="game-card" onclick="openGame('chess')">
+      <div class="game-icon">♟</div>
+      <h3>Chess</h3>
+      <p>Classic chess for two players.</p>
+      <span class="play">PLAY GAME ↗</span>
+    </div>
+    <div class="game-card" onclick="openGame('mines')">
+      <div class="game-icon">💣</div>
+      <h3>Minesweeper</h3>
+      <p>Find the safe tiles. Avoid the mines.</p>
+      <span class="play">PLAY GAME ↗</span>
+    </div>
+    <div class="game-card" onclick="openGame('tic')">
+      <div class="game-icon">✕</div>
+      <h3>Tic Tac Toe</h3>
+      <p>A simple classic for two players.</p>
+      <span class="play">PLAY GAME ↗</span>
+    </div>
+    <div class="game-card" onclick="openGame('memory')">
+      <div class="game-icon">▦</div>
+      <h3>Memory Match</h3>
+      <p>Find all matching pairs.</p>
+      <span class="play">PLAY GAME ↗</span>
+    </div>
+    <div class="game-card" onclick="openGame('rps')">
+      <div class="game-icon">✊</div>
+      <h3>Rock Paper Scissors</h3>
+      <p>Challenge the computer.</p>
+      <span class="play">PLAY GAME ↗</span>
+    </div>
+    <div class="game-card" onclick="openGame('2048')">
+      <div class="game-icon">🔢</div>
+      <h3>2048</h3>
+      <p>Combine numbers to reach 2048.</p>
+      <span class="play">PLAY GAME ↗</span>
+    </div>
+  </div>
+
+  <section class="game-area" id="gameArea">
+    <div class="game-heading">
+      <h2 id="gameTitle">Game</h2>
+      <button class="secondary" onclick="closeGame()">CLOSE ×</button>
+    </div>
+    <div id="gameStatus"></div>
+    <div id="gameContent"></div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 AARYAAAS</span>
+  <span>MADE FOR FUN — PLAY RESPONSIBLY</span>
+</footer>
+
+<script>
+const area = document.getElementById('gameArea');
+const content = document.getElementById('gameContent');
+const statusText = document.getElementById('gameStatus');
+const title = document.getElementById('gameTitle');
+
+function openGame(game) {
+  area.classList.add('active');
+  area.scrollIntoView({ behavior: 'smooth' });
+  if (game === 'chess') startChess();
+  if (game === 'mines') startMines();
+  if (game === 'tic') startTic();
+  if (game === 'memory') startMemory();
+  if (game === 'rps') startRPS();
+  if (game === '2048') start2048();
+}
+function closeGame() {
+  area.classList.remove('active');
+}
+function setGame(name, status, html) {
+  title.textContent = name;
+  statusText.textContent = status;
+  content.innerHTML = html;
+}
+
+/* CHESS */
+let chessBoard, chessTurn, chessSelected, chessHistory;
+const pieces = {
+  wk:'♔', wq:'♕', wr:'♖', wb:'♗', wn:'♘', wp:'♙',
+  bk:'♚', bq:'♛', br:'♜', bb:'♝', bn:'♞', bp:'♟'
+};
+function startChess() {
+  chessBoard = [
+    ['br','bn','bb','bq','bk','bb','bn','br'],
+    Array(8).fill('bp'),
+    ...Array.from({length:4},()=>Array(8).fill(null)),
+    Array(8).fill('wp'),
+    ['wr','wn','wb','wq','wk','wb','wn','wr']
+  ];
+  chessTurn = 'w';
+  chessSelected = null;
+  chessHistory = [];
+  renderChess();
+}
+function renderChess() {
+  let html = '<div class="board chess-board">';
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++) {
+    const p = chessBoard[r][c];
+    const color = (r+c)%2===0?'light':'dark';
+    html += `<div class="square ${color} ${chessSelected?.[0]===r && chessSelected?.[1]===c?'selected':''}" onclick="chessClick(${r},${c})">${p?pieces[p]:''}</div>`;
+  }
+  html += '</div><div style="text-align:center"><button onclick="undoChess()" class="secondary">UNDO</button> <button onclick="startChess()">RESTART</button></div>';
+  setGame('Chess', chessTurn==='w'?'WHITE TO MOVE':'BLACK TO MOVE',html);
+}
+function chessClick(r,c) {
+  const p = chessBoard[r][c];
+  if(chessSelected) {
+    const [sr,sc] = chessSelected;
+    if(sr===r && sc===c) chessSelected=null;
+    else if(p && p[0]===chessTurn) chessSelected=[r,c];
+    else if(isLegalChessMove(sr,sc,r,c)) {
+      chessHistory.push(JSON.stringify({board:chessBoard,turn:chessTurn}));
+      moveChess(sr,sc,r,c);
+      chessSelected=null;
+      chessTurn=chessTurn==='w'?'b':'w';
+      renderChess();
+      return;
+    } else if(p && p[0]===chessTurn) chessSelected=[r,c];
+    else chessSelected=null;
+  } else if(p && p[0]===chessTurn) chessSelected=[r,c];
+  renderChess();
+}
+function isLegalChessMove(sr,sc,r,c) {
+  const p=chessBoard[sr][sc], target=chessBoard[r][c];
+  if(!p || (target && target[0]===p[0])) return false;
+  const dr=r-sr, dc=c-sc, absC=Math.abs(dc), absR=Math.abs(dr);
+  const clear=(stepR,stepC)=>{
+    let y=sr+stepR,x=sc+stepC;
+    while(y!==r||x!==c){
+      if(chessBoard[y][x]) return false;
+      y+=stepR; x+=stepC;
+    }
+    return true;
+  };
+  switch(p[1]) {
+    case 'p':
+      const dir=p[0]==='w'?-1:1;
+      if(dc===0 && !target && dr===dir) return true;
+      if(dc===0 && !target && dr===2*dir && sr===(p[0]==='w'?6:1) && !chessBoard[sr+dir][sc]) return true;
+      if(absC===1 && dr===dir && target) return true;
+      return false;
+    case 'n': return (absR===2&&absC===1)||(absR===1&&absC===2);
+    case 'k': return absR<=1&&absC<=1;
+    case 'r': return (dr===0||dc===0)&&clear(Math.sign(dr),Math.sign(dc));
+    case 'b': return absR===absC&&clear(Math.sign(dr),Math.sign(dc));
+    case 'q': return (dr===0||dc===0||absR===absC)&&clear(Math.sign(dr),Math.sign(dc));
+  }
+  return false;
+}
+function moveChess(sr,sc,r,c) {
+  let p=chessBoard[sr][sc];
+  chessBoard[r][c]=p;
+  chessBoard[sr][sc]=null;
+  if(p[1]==='p'&&(r===0||r===7)) chessBoard[r][c]=p[0]+'q';
+}
+function undoChess() {
+  if(!chessHistory.length) return;
+  const old=JSON.parse(chessHistory.pop());
+  chessBoard=old.board;
+  chessTurn=old.turn;
+  chessSelected=null;
+  renderChess();
+}
+
+/* MINESWEEPER */
+let mines, mineOpen, mineFlags, mineOver;
+function startMines() {
+  mines=Array.from({length:10},()=>Array(10).fill(false));
+  mineOpen=Array.from({length:10},()=>Array(10).fill(false));
+  mineFlags=Array.from({length:10},()=>Array(10).fill(false));
+  mineOver=false;
+  let count=0;
+  while(count<15) {
+    let r=Math.floor(Math.random()*10),c=Math.floor(Math.random()*10);
+    if(!mines[r][c]) { mines[r][c]=true; count++; }
+  }
+  renderMines();
+}
+function mineCount(r,c) {
+  let n=0;
+  for(let y=-1;y<=1;y++) for(let x=-1;x<=1;x++)
+    if(mines[r+y]?.[c+x]) n++;
+  return n;
+}
+function renderMines() {
+  let html='<div class="board mine-board">';
+  for(let r=0;r<10;r++) for(let c=0;c<10;c++) {
+    let opened=mineOpen[r][c], flagged=mineFlags[r][c];
+    let value=opened?(mines[r][c]?'💣':mineCount(r,c)||''):flagged?'⚑':'';
+    html+=`<div class="mine-cell ${opened?'open':''} ${flagged?'flag':''}" onclick="mineClick(${r},${c})" oncontextmenu="flagMine(event,${r},${c})">${value}</div>`;
+  }
+  html+='</div><div style="text-align:center"><button onclick="startMines()">RESTART</button></div>';
+  let opened=mineOpen.flat().filter(Boolean).length;
+  setGame('Minesweeper',mineOver?'GAME OVER':`${opened} TILES OPENED · 15 MINES`,html);
+}
+function mineClick(r,c) {
+  if(mineOver||mineOpen[r][c]||mineFlags[r][c]) return;
+  mineOpen[r][c]=true;
+  if(mines[r][c]) {
+    mineOver=true;
+    mines.forEach((row,y)=>row.forEach((m,x)=>{if(m)mineOpen[y][x]=true;}));
+  } else if(mineCount(r,c)===0) {
+    for(let y=-1;y<=1;y++) for(let x=-1;x<=1;x++)
+      if(mines[r+y]?.[c+x]===false&&!mineOpen[r+y][c+x]) mineClick(r+y,c+x);
+  }
+  if(mineOpen.flat().filter(Boolean).length===85) mineOver=true;
+  renderMines();
+}
+function flagMine(e,r,c) {
+  e.preventDefault();
+  if(mineOver||mineOpen[r][c]) return;
+  mineFlags[r][c]=!mineFlags[r][c];
+  renderMines();
+}
+
+/* TIC TAC TOE */
+let ticBoard,ticTurn,ticDone;
+function startTic() {
+  ticBoard=Array(9).fill('');
+  ticTurn='X';
+  ticDone=false;
+  renderTic();
+}
+function renderTic() {
+  let html='<div class="board tic-board">';
+  ticBoard.forEach((v,i)=>html+=`<div class="tic-cell" onclick="ticClick(${i})">${v}</div>`);
+  html+='</div><div style="text-align:center"><button onclick="startTic()">RESTART</button></div>';
+  setGame('Tic Tac Toe',ticDone?'GAME FINISHED':`PLAYER ${ticTurn}'S TURN`,html);
+}
+function ticClick(i) {
+  if(ticBoard[i]||ticDone)return;
+  ticBoard[i]=ticTurn;
+  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  if(wins.some(line=>line.every(x=>ticBoard[x]===ticTurn))||ticBoard.every(Boolean))ticDone=true;
+  else ticTurn=ticTurn==='X'?'O':'X';
+  renderTic();
+}
+
+/* MEMORY MATCH */
+let memoryCards,memoryOpen,memoryMatched,memoryLock;
+function startMemory() {
+  const icons=['🍒','🍋','🍇','🍉','🍓','🥝','🍍','🥑'];
+  memoryCards=[...icons,...icons].sort(()=>Math.random()-.5);
+  memoryOpen=[];
+  memoryMatched=[];
+  memoryLock=false;
+  renderMemory();
+}
+function renderMemory() {
+  let html='<div class="board memory-board">';
+  memoryCards.forEach((v,i)=>{
+    let visible=memoryOpen.includes(i)||memoryMatched.includes(i);
+    html+=`<div class="memory-cell ${visible?'revealed':''}" onclick="memoryClick(${i})">${visible?v:'?'}</div>`;
+  });
+  html+='</div><div style="text-align:center"><button onclick="startMemory()">RESTART</button></div>';
+  setGame('Memory Match',`${memoryMatched.length/2} / 8 PAIRS FOUND`,html);
+}
+function memoryClick(i) {
+  if(memoryLock||memoryOpen.includes(i)||memoryMatched.includes(i))return;
+  memoryOpen.push(i);
+  if(memoryOpen.length===2) {
+    memoryLock=true;
+    if(memoryCards[memoryOpen[0]]===memoryCards[memoryOpen[1]]) {
+      memoryMatched.push(...memoryOpen);
+      memoryOpen=[];
+      memoryLock=false;
+      renderMemory();
+    } else {
+      renderMemory();
+      setTimeout(()=>{memoryOpen=[];memoryLock=false;renderMemory();},800);
+    }
+  } else renderMemory();
+}
+
+/* ROCK PAPER SCISSORS */
+function startRPS() {
+  setGame('Rock Paper Scissors','CHOOSE YOUR MOVE',`
+    <div class="rps-options">
+      <button onclick="playRPS('rock')">✊</button>
+      <button onclick="playRPS('paper')">✋</button>
+      <button onclick="playRPS('scissors')">✌</button>
+    </div>
+    <div id="rpsResult">Make your move.</div>
+    <div id="rpsScore">YOU: 0 — COMPUTER: 0</div>
+  `);
+  rpsYou=0;rpsComputer=0;
+}
+let rpsYou=0,rpsComputer=0;
+function playRPS(move) {
+  const choices=['rock','paper','scissors'];
+  const computer=choices[Math.floor(Math.random()*3)];
+  let result=move===computer?'DRAW':(
+    (move==='rock'&&computer==='scissors')||
+    (move==='paper'&&computer==='rock')||
+    (move==='scissors'&&computer==='paper')?'YOU WIN':'YOU LOSE'
+  );
+  if(result==='YOU WIN')rpsYou++;
+  if(result==='YOU LOSE')rpsComputer++;
+  document.getElementById('rpsResult').textContent=`YOU: ${move.toUpperCase()} — COMPUTER: ${computer.toUpperCase()} · ${result}`;
+  document.getElementById('rpsScore').textContent=`YOU: ${rpsYou} — COMPUTER: ${rpsComputer}`;
+}
+
+/* 2048 */
+let grid2048;
+function start2048() {
+  grid2048=Array(16).fill(0);
+  add2048();add2048();
+  render2048();
+}
+function add2048() {
+  let empty=grid2048.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+  if(empty.length)grid2048[empty[Math.floor(Math.random()*empty.length)]]=Math.random()<.9?2:4;
+}
+function render2048() {
+  let html='<div class="game2048">';
+  grid2048.forEach(v=>html+=`<div class="tile ${v?'filled':''}">${v||''}</div>`);
+  html+='</div><div style="text-align:center"><button onclick="start2048()">RESTART</button><p style="color:#777;font-size:12px">USE ARROW KEYS OR SWIPE TO MOVE</p></div>';
+  setGame('2048',`SCORE: ${grid2048.reduce((a,b)=>a+b,0)}`,html);
+}
+function slide2048(line) {
+  let arr=line.filter(v=>v);
+  for(let i=0;i<arr.length-1;i++) {
+    if(arr[i]===arr[i+1]) {arr[i]*=2;arr[i+1]=0;}
+  }
+  arr=arr.filter(v=>v);
+  while(arr.length<4)arr.push(0);
+  return arr;
+}
+function move2048(direction) {
+  let old=grid2048.join(',');
+  for(let n=0;n<4;n++) {
+    let indexes=[];
+    for(let k=0;k<4;k++) {
+      let i=direction==='left'?n*4+k:
+        direction==='right'?n*4+(3-k):
+        direction==='up'?k*4+n:(3-k)*4+n;
+      indexes.push(i);
+    }
+    let result=slide2048(indexes.map(i=>grid2048[i]));
+    indexes.forEach((i,j)=>grid2048[i]=result[j]);
+  }
+  if(old!==grid2048.join(','))add2048();
+  render2048();
+}
+document.addEventListener('keydown',e=>{
+  if(!area.classList.contains('active')||title.textContent!=='2048')return;
+  const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+  if(keys[e.key]) {e.preventDefault();move2048(keys[e.key]);}
+});
+let touchStart=null;
+content.addEventListener('touchstart',e=>{
+  touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+content.addEventListener('touchend',e=>{
+  if(!touchStart||title.textContent!=='2048')return;
+  let dx=e.changedTouches[0].clientX-touchStart.x;
+  let dy=e.changedTouches[0].clientY-touchStart.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))>30)
+    move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
+  touchStart=null;
+},{passive:true});
+</script>
+</body>
+</html>
